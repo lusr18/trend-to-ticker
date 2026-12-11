@@ -1,0 +1,154 @@
+<body>
+<div class="tape" aria-hidden="true"><div class="tape-in" id="tape"></div></div>
+<header class="top band"><div class="wrap">
+<div><h1>Trend-to-Ticker</h1>
+<p>Spot what people are paying attention to before Wall Street does. Attention comes from Wikipedia pageviews, prices from market closes, and Claude maps the trends you see to tickers.</p></div>
+<div class="stamp">Data snapshot<b id="snapDate"></b><span id="snapPv"></span><br><span id="snapWhen"></span>
+<div style="margin-top:8px"><button id="refreshBtn" class="sm dark" hidden>Refresh data</button></div>
+<div class="prog" id="refreshProg" hidden><i></i></div>
+<div id="refreshMsg" class="smallnote"></div></div>
+</div></header>
+<div class="warn"><div class="wrap"><b>Research and teaching demo, not financial advice.</b><span>Signals are simple rules on public data, AI output can be wrong, and nothing here is a recommendation to buy or sell. Paper trades only.</span></div></div>
+<nav class="nav" aria-label="Sections"><div class="wrap">
+<a href="#radar">Radar</a><a href="#trend-lab">Trend lab</a><a href="#headlines">Headlines</a><a href="#signals">Signals</a><a href="#backtest">Backtest</a><a href="#replay">Replay builder</a><a href="#journal">Paper journal</a>
+</div></nav>
+
+<section class="band" id="radar"><div class="wrap">
+<h2 id="radarTitle">Swing radar</h2>
+<p class="muted">Each dot is a stock. Right means its brand is getting more attention than its usual month. Up means the stock beat the S&amp;P 500 over the last 3 months. Hover or tap a dot for details.</p>
+<div class="wl box">
+<div><span class="lbl">Watchlist</span><div class="chips" id="rSrc" role="group" aria-label="Watchlist source"><button data-s="all" class="on">All <span></span></button><button data-s="pinned">★ Pinned <span></span></button><button data-s="added">Added <span></span></button><button data-s="auto">From the news <span></span></button><button data-s="starter">Starter <span></span></button></div></div>
+<form id="addForm" class="row"><label for="addT">Add a ticker<input id="addT" placeholder="e.g. HAS" size="8" maxlength="8"></label><button id="addGo" type="submit">Add</button></form>
+<p class="smallnote" id="addNote" style="margin:0;grid-column:1/-1;max-width:none">"From the news" tickers are picked automatically from tickers named in recent headlines and Yahoo's trending list, and they update every time the data is refreshed. Pins are yours and are saved to your Claude account.</p>
+</div>
+<div class="row" style="margin:12px 0 0;justify-content:space-between">
+<div class="chips" id="rFilter" role="group" aria-label="Filter setups"><button data-f="all" class="on">All setups</button><button data-f="1">Long</button><button data-f="-1">Short</button><button data-f="0">Watch</button></div>
+<label for="rSearch" class="inl">Find<input id="rSearch" placeholder="Ticker or brand" size="14"></label>
+</div>
+<div class="grid2" style="margin-top:12px">
+<div class="fig" id="quadFig"><svg id="quad" role="img" aria-label="Attention versus 3-month return versus S&amp;P 500 for each tracked stock"></svg><div class="tip" id="qtip" hidden></div></div>
+<div class="setups" id="setups"></div>
+</div>
+<p class="muted">Entry is the <span id="entryDate"></span> close. Stop is 1.5 times the stock's monthly volatility (between 6% and 25%), and the target is 2 times that risk. Earnings dates are estimated from each company's past reporting rhythm; check the company's investor page.</p>
+</div></section>
+
+<section class="band alt" id="trend-lab"><div class="wrap">
+<h2>Trend lab</h2>
+<p>Describe a trend you are seeing on TikTok, Instagram, at school or in stores. Claude maps it to brands, tickers and the next earnings window. The live fetch pulls brand-new articles about the trend from the web.</p>
+<div class="box" style="margin-top:12px">
+<label for="trendIn">Trend I'm seeing</label>
+<textarea id="trendIn" placeholder="Example: the old money look is all over TikTok and people keep recommending H&amp;M basics"></textarea>
+<div class="chips" id="presets" style="margin-top:8px"></div>
+<div class="row" style="margin-top:12px">
+<button class="pri" id="trendGo">Map to tickers with Claude</button>
+<button id="trendFetch">Fetch fresh articles (live)</button>
+</div>
+<div class="prog" id="trendProg" hidden><i></i></div>
+<p class="smallnote" id="trendNote"></p>
+</div>
+<div id="trendOut" class="tl-res" aria-live="polite"></div>
+<h3 style="margin-top:22px">Live article fetches</h3>
+<p class="muted" id="fetchNote">Each fetch searches Yahoo Finance news and the GDELT global news index for the trend, then Claude keeps the relevant articles and tags them.</p>
+<div id="fetches" class="fetches"></div>
+</div></section>
+
+<section class="band" id="headlines"><div class="wrap">
+<div class="grid2">
+<div>
+<h2>Headlines</h2>
+<p class="muted">Pulled <span id="newsRange"></span> from Yahoo Finance news. Tags start from a keyword rule; Claude can re-tag them with ticker, sentiment and catalyst type. Tag sentiment feeds the radar.</p>
+<div class="row" style="margin:10px 0"><button id="tagAI">Re-tag with Claude</button><label for="hlFilter" class="inl">Show<select id="hlFilter"><option value="">All tickers</option></select></label></div>
+<div class="prog" id="tagProg" hidden><i></i></div><p class="smallnote" id="tagNote"></p>
+<div class="hl" id="hl"></div>
+</div>
+<div>
+<h3>Paste your own headlines</h3>
+<p class="muted">One per line, from any news app or feed. Claude tags them and adds them to the list.</p>
+<textarea id="pasteHl" placeholder="Birkenstock beats estimates, raises guidance on clog demand"></textarea>
+<div class="row" style="margin-top:8px"><button id="pasteGo">Tag and add</button></div>
+<div class="box" style="margin-top:16px">
+<h3>Where the data comes from</h3>
+<p class="muted">Claude pages cannot call outside websites themselves. The page owner presses Refresh data, and Claude pulls fresh prices, news and pageviews and republishes the page. Live trend fetches work the same way and show up here for everyone. TikTok, Instagram and X have no free public API, which is why the trend lab takes what you see by hand.</p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="signals"><div class="wrap">
+<h2 id="sigTitle">Attention vs price</h2>
+<div class="row" style="margin:10px 0"><label for="sigPick">Brand<select id="sigPick"></select></label><label for="sigFrom">From<select id="sigFrom"><option value="2015">2015</option><option value="2019">2019</option><option value="2022" selected>2022</option><option value="2024">2024</option></select></label></div>
+<div class="fig" id="sigFig"><svg id="sig" role="img" aria-label="Monthly Wikipedia pageviews as bars and stock price as a line"></svg><div class="tip" id="stip" hidden></div></div>
+<p class="muted">Bars are monthly English Wikipedia pageviews for the brand's article (people, not bots). Dark bars mark months at 2 times or more the trailing 12-month median. The line is the month-end adjusted close. Hover for values.</p>
+</div></section>
+
+<section class="band" id="backtest"><div class="wrap">
+<h2 id="btTitle">Backtest: buy on an attention spike</h2>
+<p>A fixed rule, no AI, so the test cannot peek at the future: when a brand's monthly pageviews reach a multiple of their trailing 12-month median, buy the stock, hold, and compare with buying the S&amp;P 500 (SPY) over the same months.</p>
+<div class="row" style="margin-top:12px">
+<label for="btK">Spike multiple<select id="btK"><option>1.5</option><option selected>2</option><option>3</option></select></label>
+<label for="btH">Hold (months)<select id="btH"><option>1</option><option selected>3</option><option>6</option></select></label>
+<label for="btL">Enter at<select id="btL"><option value="1" selected>Close of the month after the spike (strict)</option><option value="0">Close of the spike month (1-day lookahead)</option></select></label>
+</div>
+<div class="figs" id="btFigs"></div>
+<div class="grid2">
+<div class="scroll"><table class="stack" id="btTable"></table></div>
+<div class="box"><h3>Read this before trusting it</h3>
+<ul class="muted" style="padding-left:18px;margin:8px 0">
+<li>The brands were picked in 2026, by people who already knew which ones became famous. That is survivorship and selection bias.</li>
+<li>Few trades, so one big winner or loser moves the average a lot. Look at the median and the beat rate too.</li>
+<li>A spike can be bad news (a squeeze, a lawsuit, a crash). Attention is not sentiment.</li>
+<li>Monthly closes only, no trading costs, no taxes, no stops.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band tint" id="replay"><div class="wrap">
+<h2 id="rpTitle">Replay builder</h2>
+<p>Replay any trend against any stocks. Type a trend or topic and the tickers you think rode it. Claude fetches the trend's Wikipedia attention history (back to 2015) and the stocks' monthly prices, then the replay shows whether acting on the attention signal would have beaten the S&amp;P 500.</p>
+<form class="box rpany" id="rpForm">
+<label for="rpQ" class="wide">Trend or topic<input id="rpQ" placeholder="Stanley cup, Dubai chocolate, Ozempic, Taylor Swift Eras Tour…" maxlength="120" required></label>
+<label for="rpT">Tickers (up to 5)<input id="rpT" placeholder="MAT, HAS" maxlength="60" required></label>
+<label for="rpFrom">From<select id="rpFrom"></select></label>
+<label for="rpTo">To<select id="rpTo"></select></label>
+<button class="pri" type="submit" id="rpGo">Replay</button>
+</form>
+<div class="prog" id="rpFetchProg" hidden><i></i></div>
+<p class="smallnote" id="rpNote" style="margin-left:0;max-width:70ch"></p>
+<div id="rpFetchedWrap" hidden><span class="lbl" style="margin-top:12px">Fetched replays</span><div class="chips" id="rpFetched"></div></div>
+<span class="lbl" style="margin-top:12px">Or start from an example</span>
+<div class="chips" id="rpPresets"></div>
+<div class="fig" id="rpFig" style="margin-top:14px"><svg id="rp" role="img" aria-label="Trend pageviews as bars and chosen stock prices indexed to 100"></svg><div class="tip" id="rtip" hidden></div></div>
+<p id="rpText" class="lead"></p>
+<div class="scroll"><table class="stack" id="rpTable"></table></div>
+<details class="box" style="margin-top:12px"><summary>Fine-tune the signal and stocks</summary>
+<div class="rpctl">
+<label for="rpSig">Trend signal (Wikipedia article)<select id="rpSig"></select></label>
+<label for="rpK">Spike rule<select id="rpK"><option value="1.5">1.5× median</option><option value="2" selected>2× median</option><option value="3">3× median</option></select></label>
+<div class="rptk"><span class="lbl">Stocks already loaded (up to 5)</span><div class="chips" id="rpTk"></div></div>
+</div></details>
+<div class="row" style="margin-top:12px"><button id="rpAsk">Explain this replay with Claude</button></div>
+<div class="prog" id="rpProg" hidden><i></i></div>
+<div class="ai" id="rpAI" hidden></div>
+</div></section>
+
+<section class="band" id="journal"><div class="wrap">
+<h2>Paper-trade journal</h2>
+<p class="muted" id="jNote">Log a pick with its entry, stop and target, then update the mark price to track it forward.</p>
+<form class="box row" id="jForm" style="margin-top:10px">
+<label for="jT">Ticker<input id="jT" required maxlength="10" size="7" placeholder="CROX"></label>
+<label for="jS">Side<select id="jS"><option value="1">Long</option><option value="-1">Short</option></select></label>
+<label for="jE">Entry<input id="jE" type="number" step="0.01" min="0" required size="8"></label>
+<label for="jSt">Stop<input id="jSt" type="number" step="0.01" min="0" size="8"></label>
+<label for="jTg">Target<input id="jTg" type="number" step="0.01" min="0" size="8"></label>
+<label for="jN" style="flex:1 1 220px">Thesis<input id="jN" maxlength="200" placeholder="Why, and what would prove it wrong"></label>
+<button class="pri" type="submit">Log pick</button>
+</form>
+<div class="figs" id="jFigs"></div>
+<div class="scroll"><table class="stack" id="jTable"></table></div>
+<p class="muted" id="jEmpty"></p>
+</div></section>
+
+<footer class="band alt"><div class="wrap">
+<p>Sources: Wikimedia pageviews API (en.wikipedia, user agents), Yahoo Finance monthly adjusted closes, latest daily closes and news headlines, GDELT for live trend fetches, all as of the snapshot date at the top. H&amp;M trades as the HNNMY ADR and Novo Nordisk as NVO in the US. Built as a tech demo for an interactive media course.</p>
+<p><b>Not financial advice.</b> Past patterns, rules and AI summaries do not predict future returns.</p>
+</div></footer>
